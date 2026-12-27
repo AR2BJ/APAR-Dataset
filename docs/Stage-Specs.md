@@ -8,6 +8,7 @@
 ---
 
 ## گام ۰ — TypeRegenerator (پیش‌پردازش قطعی)
+
 - **وضعیت:** ✅ پیاده‌سازی شده
 - **ورودی:** مخزن کلاینت TypeScript + مشخصات OpenAPI جدید
 - **خروجی:** مخزن با تایپ‌های بازتولیدشده + خط پایه خطاهای `tsc`
@@ -22,6 +23,7 @@
 ## گام ۱ — SpecAnalysisAgent
 
 ### ۱-۱. DiffRunner (قطعی)
+
 - **وضعیت:** ✅ پیاده‌سازی شده
 - **ورودی:** OpenAPI قدیم و جدید
 - **خروجی:** تفاوت‌های خام ساختاری (JSON)
@@ -32,6 +34,7 @@
 - **تست:** `tests/DiffRunner.test.ts` ✅
 
 ### ۱-۲. ChangeClassifier (استدلالی - اختیاری با LLM)
+
 - **وضعیت:** ✅ پیاده‌سازی شده و متصل به رابط `LLMProvider` (پیش‌فرض در `Orchestrator` خاموش است مگر `enableChangeClassifier: true` باشد)
 - **ورودی:** تفاوت‌های خام از `DiffRunner`
 - **خروجی:** BC Records (تغییرات مخرب) با برچسب
@@ -42,6 +45,7 @@
 - **تست:** `tests/ChangeClassifier.test.ts` ✅
 
 ### ۱-۳. RecordValidator (قطعی)
+
 - **وضعیت:** ✅ پیاده‌سازی شده
 - **ورودی:** BC Records
 - **خروجی:** فایل JSON تمیز و معتبر
@@ -53,6 +57,7 @@
 ## گام ۲ — LocalizationAgent
 
 ### ۲-۱. SymbolTracker (قطعی)
+
 - **وضعیت:** ✅ پیاده‌سازی شده (مبتنی بر heuristic)
 - **ورودی:** BC Records + مخزن TypeScript
 - **خروجی:** برش‌های کد (Code Slices) و خطوط دقیق
@@ -65,6 +70,7 @@
 ## گام ۳ — PatchAgent و PatchApplier (ترمیم)
 
 ### ۳-۱. PatchAgent (تولید پچ - نیاز به LLM)
+
 - **وضعیت:** ✅ پیاده‌سازی شده و متصل به `LLMProvider` با پشتیبانی از بازخورد تکرار (`feedback`)
 - **ورودی:** برش‌های کد + BC Records + بازخورد خطای تکرار قبل (در صورت وجود)
 - **خروجی:** پچ پیشنهادی (JSON حاوی `patch` و/یا `edits`)
@@ -74,6 +80,7 @@
 - **تست:** `tests/PatchAgent.test.ts` ✅
 
 ### ۳-۲. PatchApplier (اعمال اتمی پچ - قطعی)
+
 - **وضعیت:** ✅ پیاده‌سازی شده
 - **ورودی:** `edits` ساختاریافته (یا خروجی استخراج‌شده از unified diff)
 - **خروجی:** `ApplyResult` (وضعیت اعمال، فایل‌های تغییریافته، `unifiedDiff` واقعی و خطاها)
@@ -85,6 +92,7 @@
 ## گام ۴ — VerificationAgent
 
 ### ۴-۱. PatchGuard (قطعی)
+
 - **وضعیت:** ✅ پیاده‌سازی شده (در دو مرحلهٔ `pre-check` و `post-check` اجرا می‌شود)
 - **ورودی:** پچ پیشنهادی (پیش از اعمال) و `unifiedDiff` واقعی (پس از اعمال)
 - **خروجی:** سیگنال معتبر/نامعتبر به همراه لیست `violations`
@@ -93,6 +101,7 @@
 - **تست:** `tests/PatchGuard.test.ts` ✅
 
 ### ۴-۲. TypeValidator (قطعی)
+
 - **وضعیت:** ✅ پیاده‌سازی شده
 - **ورودی:** پچ اعمال‌شده
 - **خروجی:** سیگنال Pass/Fail + لاگ خطاها
@@ -103,6 +112,7 @@
 - **تست:** `tests/TypeValidator.test.ts` ✅
 
 ### ۴-۳. TestRunner (اجرای تست رگرسیون - قطعی و اختیاری)
+
 - **وضعیت:** ✅ پیاده‌سازی شده (`enableTestRunner`)
 - **ورودی:** مخزن کلاینت و دستور تست (`testCommand`)
 - **خروجی:** `TestRunResult` (شامل `success`، `exitCode`، `output` و وضعیت `skipped`)
@@ -111,6 +121,7 @@
 - **تست:** `tests/TestRunner.test.ts`
 
 ### ۴-۴. ErrorInterpreter (تفسیر خطا - LLM)
+
 - **وضعیت:** ✅ پیاده‌سازی شده (پیش‌فرض فعال مگر `enableErrorInterpreter: false` باشد)
 - **ورودی:** خطاهای `tsc` + BC Records
 - **خروجی:** بازخورد گروه‌بندی‌شده (`interpreted`) برای تکرار بعدی `PatchAgent`
@@ -119,6 +130,7 @@
 - **تست:** `tests/ErrorInterpreter.test.ts` ✅
 
 ## گام ۵ — Orchestrator (هماهنگ‌کننده)
+
 - **وضعیت:** ✅ پیاده‌سازی شده
 - **نقش:** اجرای متوالی مراحل با تزریق `llmProvider` (پیش‌فرض `MockLLMProvider`)، مدیریت بودجه (زمان، توکن، تکرار)، snapshot/rollback خودکار در شکست `postGuard` یا `apply`، و گزینهٔ `rollbackFailedIterations`.
 - **فایل:** `src/orchestrator/Orchestrator.ts`
@@ -128,39 +140,40 @@
 
 ## لایهٔ ارائه‌دهندگان LLM (`src/llm/`)
 
-| فایل | نقش | متغیرهای محیطی / توضیحات |
-| :--- | :--- | :--- |
-| `LLMProvider.ts` | رابط مشترک | تعریف `LLMMessage`، `LLMResponse` و متد `chat()` |
-| `MockLLMProvider.ts` | تست آفلاین و بدون هزینه | پیش‌فرض در `Orchestrator` و تست‌های واحد |
-| `TarsLLMProvider.ts` | ارائه‌دهندهٔ اصلی فعلی | جایگزین `talkbot.ir`؛ متغیرهای `TARS_API_KEY`، `TARS_BASE_URL`، `TARS_DEFAULT_MODEL` |
-| `OpenAICompatibleProvider.ts` | تست اولیهٔ واقعی و رایگان (مثل OpenRouter) | متغیرهای `OPENROUTER_API_KEY` / `OPENAI_API_KEY`، `OPENAI_BASE_URL`، `FREE_LLM_MODEL` |
+| فایل                          | نقش                                        | متغیرهای محیطی / توضیحات                                                              |
+| :---------------------------- | :----------------------------------------- | :------------------------------------------------------------------------------------ |
+| `LLMProvider.ts`              | رابط مشترک                                 | تعریف `LLMMessage`، `LLMResponse` و متد `chat()`                                      |
+| `MockLLMProvider.ts`          | تست آفلاین و بدون هزینه                    | پیش‌فرض در `Orchestrator` و تست‌های واحد                                              |
+| `TarsLLMProvider.ts`          | ارائه‌دهندهٔ اصلی فعلی                     | جایگزین `talkbot.ir`؛ متغیرهای `TARS_API_KEY`، `TARS_BASE_URL`، `TARS_DEFAULT_MODEL`  |
+| `OpenAICompatibleProvider.ts` | تست اولیهٔ واقعی و رایگان (مثل IranRouter) | متغیرهای `IRANROUTER_API_KEY` / `OPENAI_API_KEY`، `OPENAI_BASE_URL`، `FREE_LLM_MODEL` |
 
-*(ارجاعات قدیمی به `talkbot.ir` و `TalkbotLLMProvider` صرفاً مربوط به سابقهٔ مهاجرت هستند.)*
+_(ارجاعات قدیمی به `talkbot.ir` و `TalkbotLLMProvider` صرفاً مربوط به سابقهٔ مهاجرت هستند.)_
 
 ---
 
 ## خلاصه تست‌ها
 
-| فایل تست | تعداد تست | وضعیت |
-| :--- | :--- | :--- |
-| `TypeRegenerator.test.ts` | 1 | ✅ |
-| `DiffRunner.test.ts` | 1 | ✅ |
-| `RecordValidator.test.ts` | 1 | ✅ |
-| `SymbolTracker.test.ts` | 2 | ✅ |
-| `TypeValidator.test.ts` | 1 | ✅ |
-| `PatchGuard.test.ts` | 5 | ✅ |
-| `ChangeClassifier.test.ts` | 1 | ✅ |
-| `PatchAgent.test.ts` | 1 | ✅ |
-| `ErrorInterpreter.test.ts` | 1 | ✅ |
-| `Orchestrator.test.ts` | 5 | ✅ (۴ از ۵ سبز در آخرین اجرا؛ نیازمند تایید مجدد پس از اصلاح تست `skipped`) |
-| `PatchApplier.test.ts` | نیازمند ثبت شمارش دقیق | ⏳ |
-| `TestRunner.test.ts` | نیازمند ثبت شمارش دقیق | ⏳ |
-| `TarsLLMProvider.test.ts` | نیازمند ثبت شمارش دقیق | ⏳ |
-| `smoke.test.ts` + `smoke-ts.test.ts` | 2 | ✅ |
+| فایل تست                             | تعداد تست              | وضعیت                                                                       |
+| :----------------------------------- | :--------------------- | :-------------------------------------------------------------------------- |
+| `TypeRegenerator.test.ts`            | 1                      | ✅                                                                          |
+| `DiffRunner.test.ts`                 | 1                      | ✅                                                                          |
+| `RecordValidator.test.ts`            | 1                      | ✅                                                                          |
+| `SymbolTracker.test.ts`              | 2                      | ✅                                                                          |
+| `TypeValidator.test.ts`              | 1                      | ✅                                                                          |
+| `PatchGuard.test.ts`                 | 5                      | ✅                                                                          |
+| `ChangeClassifier.test.ts`           | 1                      | ✅                                                                          |
+| `PatchAgent.test.ts`                 | 1                      | ✅                                                                          |
+| `ErrorInterpreter.test.ts`           | 1                      | ✅                                                                          |
+| `Orchestrator.test.ts`               | 5                      | ✅ (۴ از ۵ سبز در آخرین اجرا؛ نیازمند تایید مجدد پس از اصلاح تست `skipped`) |
+| `PatchApplier.test.ts`               | نیازمند ثبت شمارش دقیق | ⏳                                                                          |
+| `TestRunner.test.ts`                 | نیازمند ثبت شمارش دقیق | ⏳                                                                          |
+| `TarsLLMProvider.test.ts`            | نیازمند ثبت شمارش دقیق | ⏳                                                                          |
+| `smoke.test.ts` + `smoke-ts.test.ts` | 2                      | ✅                                                                          |
 
 ---
 
 ## محدودیت‌های شناخته‌شده و کارهای باقی‌مانده
+
 - **ایزوله‌سازی در سطح مخزن:** تست‌ها روی کپی موقت اجرا می‌شوند، اما ایزوله‌سازی کامل (مثل `git worktree` / branch مستقل) در خودِ `Orchestrator` هنوز پیاده‌سازی نشده است.
 - **محدودیت استخراج diff:** تبدیل `unified diff` به `SearchReplaceEdit` در `Orchestrator.extractEdits` حداقلی است و برای پچ‌های پیچیده نیاز به `edits` ساختاریافته دارد.
 - **ثبت مصرف `ChangeClassifier`:** مصرف توکن در فراخوانی `ChangeClassifier` هنوز وارد `totalTokensUsed` در `Orchestrator` نمی‌شود.
